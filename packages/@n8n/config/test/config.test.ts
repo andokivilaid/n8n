@@ -368,7 +368,8 @@ describe('GlobalConfig', () => {
 			streamStateTtl: 300,
 		},
 		instanceAi: {
-			workflowSuggestionsEnabled: true,
+			// Off unless N8N_LICENSE_UNLOCK_ENTERPRISE=true (fork unlock default).
+			workflowSuggestionsEnabled: false,
 			assistantAgentEnabled: true,
 			model: 'anthropic/claude-opus-5-5',
 			modelUrl: '',
