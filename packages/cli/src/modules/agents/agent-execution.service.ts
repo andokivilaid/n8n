@@ -34,6 +34,7 @@ import {
 	type AgentMetricsSubject,
 	type FinishedAgentExecutionStatus,
 } from './agent-execution-metrics';
+import { AgentTraceCollectionService } from './agent-trace-collection.service';
 import { AgentExecutionUpdateBroadcaster } from './agent-execution-update-broadcaster';
 import { AgentTurnAlreadyRunningError } from './agent-turn-already-running.error';
 import { SESSION_STOPPED_REASON } from './agent-session-stop-reason';
@@ -67,8 +68,10 @@ import { N8NCheckpointStorage } from './integrations/n8n-checkpoint-storage';
 import {
 	draftChatMemoryResourceId,
 	productionChatMemoryResourceId,
+	publicApiMemoryResourceId,
 } from './utils/agent-memory-scope';
 import {
+	canContinuePublicApiThread,
 	canContinueThreadInN8nChat,
 	canContinueThreadInPreview,
 	canUseTopLevelDraftThread,
@@ -228,6 +231,7 @@ export class AgentExecutionService {
 		private readonly attentionFlags: AgentAttentionFlagRepository,
 		private readonly integrationMessageContext: IntegrationMessageContextService,
 		private readonly metrics: AgentExecutionMetrics,
+		private readonly traceCollection: AgentTraceCollectionService,
 	) {}
 
 	async startExecutionRecording(
@@ -503,6 +507,13 @@ export class AgentExecutionService {
 			// Save the terminal row first. A rejected finalization must not replace a stored blob.
 			await this.moveFinalTimelineToBlob(executionId, settled, storedAt);
 			await this.completeRecordedExecution(settled, executionId, status);
+			void this.traceCollection.collectTurn({
+				projectId: params.projectId,
+				agentId: params.agentId,
+				threadId: params.threadId,
+				executionId,
+				userId: params.telemetry?.userId,
+			});
 
 			this.executionUpdateBroadcaster.notify({
 				projectId: params.projectId,
@@ -1368,6 +1379,34 @@ export class AgentExecutionService {
 			return false;
 		const sources = await this.agentExecutionRepository.findFirstSourceByThreadIds([threadId]);
 		return canContinueThreadInN8nChat(
+			thread,
+			userId,
+			sources.get(threadId),
+			this.systemAgents.has(thread.agentId),
+		);
+	}
+
+	async canUsePublicApiThread(
+		threadId: string,
+		projectId: string,
+		agentId: string,
+		userId: string,
+		sessionMode: AgentSessionMode,
+	): Promise<boolean> {
+		const thread = await this.findThreadById(threadId);
+		if (!thread)
+			return (
+				sessionMode === 'new' &&
+				(await this.canUseUnrecordedThread(threadId, agentId, publicApiMemoryResourceId(userId)))
+			);
+		if (
+			thread.projectId !== projectId ||
+			thread.agentId !== agentId ||
+			!canUseTopLevelDraftThread(thread, userId)
+		)
+			return false;
+		const sources = await this.agentExecutionRepository.findFirstSourceByThreadIds([threadId]);
+		return canContinuePublicApiThread(
 			thread,
 			userId,
 			sources.get(threadId),
