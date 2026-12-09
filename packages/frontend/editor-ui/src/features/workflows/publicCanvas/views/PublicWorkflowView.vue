@@ -67,7 +67,10 @@ let eventSource: EventSource | null = null;
 let sequenceCounter = 0;
 const seenExecutionIds = new Set<string>();
 
-provide(WorkflowIdKey, currentWorkflowId);
+provide(
+	WorkflowIdKey,
+	computed(() => currentWorkflowId.value ?? ''),
+);
 provide(WorkflowDocumentStoreKey, currentWorkflowDocumentStore);
 provide(
 	EditorEnabledFeaturesKey,
@@ -346,14 +349,14 @@ function cleanupStores() {
 	eventSource = null;
 
 	for (const execId of seenExecutionIds) {
-		disposeExecutionDataStore(createExecutionDataId(execId));
+		disposeExecutionDataStore(useExecutionDataStore(createExecutionDataId(execId)));
 	}
 	seenExecutionIds.clear();
 
 	const docId = currentDocumentId.value;
 	if (docId) {
-		disposeWorkflowExecutionStateStore(docId);
-		disposeWorkflowDocumentStore(docId);
+		disposeWorkflowExecutionStateStore(useWorkflowExecutionStateStore(docId));
+		disposeWorkflowDocumentStore(useWorkflowDocumentStore(docId));
 	}
 	currentDocumentId.value = null;
 	currentWorkflowDocumentStore.value = null;

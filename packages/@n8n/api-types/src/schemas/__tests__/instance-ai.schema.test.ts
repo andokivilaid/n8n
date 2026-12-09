@@ -59,10 +59,13 @@ describe('app blueprint schema', () => {
 	const blueprint = {
 		name: 'Planner',
 		namespace: 'planner',
-		visibility: 'project',
 		description: 'Plan weekly tasks.',
 		theme: 'both',
 	} as const;
+
+	it('ignores the visibility of blueprints from older threads', () => {
+		expect(appBlueprintSchema.parse({ ...blueprint, visibility: 'instance' })).toEqual(blueprint);
+	});
 
 	it('accepts existing and new planned bindings', () => {
 		expect(
@@ -547,6 +550,7 @@ describe('applyBranchReadOnlyOverrides', () => {
 		expect(result.createSkill).toBe('always_allow');
 		expect(result.updateSkill).toBe('always_allow');
 		expect(result.deleteSkill).toBe('always_allow');
+		expect(result.deleteMcpServer).toBe('always_allow');
 
 		// These should all be blocked
 		expect(result.createWorkflow).toBe('blocked');
@@ -828,7 +832,6 @@ describe('isDisplayableConfirmationRequest', () => {
 					appBlueprint: {
 						name: 'Planner',
 						namespace: 'planner',
-						visibility: 'project',
 						description: 'Plan weekly tasks.',
 						theme: 'both',
 					},

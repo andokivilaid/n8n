@@ -182,7 +182,7 @@ watch(
 			<div :class="$style.actions">
 				<N8nTooltip :content="i18n.baseText('workflows.shareModal.publicCanvas.copy')">
 					<N8nButton
-						variant="subtle"
+						variant="ghost"
 						size="small"
 						:icon="justCopied ? 'check' : 'copy'"
 						:aria-label="i18n.baseText('workflows.shareModal.publicCanvas.copy')"
@@ -194,7 +194,7 @@ watch(
 				</N8nTooltip>
 				<N8nTooltip :content="i18n.baseText('workflows.shareModal.publicCanvas.open')">
 					<N8nButton
-						variant="subtle"
+						variant="ghost"
 						size="small"
 						icon="external-link"
 						:aria-label="i18n.baseText('workflows.shareModal.publicCanvas.open')"
@@ -209,7 +209,7 @@ watch(
 					:content="i18n.baseText('workflows.shareModal.publicCanvas.rotate')"
 				>
 					<N8nButton
-						variant="subtle"
+						variant="ghost"
 						size="small"
 						icon="refresh-cw"
 						:disabled="isUpdating"

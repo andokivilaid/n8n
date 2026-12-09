@@ -78,9 +78,19 @@ export class AgentsConfig {
 	tracingRecordOutputs: boolean = true;
 
 	/**
+	 * Whether users can share agent traces with the n8n team. When enabled, each
+	 * agent shows a setting to collect its traces. New agents start with collection
+	 * on, and existing agents start with it off. Only works when Gateway credits are
+	 * available on the instance.
+	 */
+	@Env('N8N_AGENTS_ALLOW_REPORTING_TRACES')
+	allowReportingTraces: boolean = false;
+
+	/**
 	 * Comma-separated list of optional Agent features to enable. Set `human-review`
-	 * to route tool approvals through workflows or connected channels. An empty list
-	 * keeps these features off, and n8n rejects unknown feature names at startup.
+	 * to route tool approvals through workflows or connected channels, and to
+	 * turn on tool guardrails. An empty list keeps these features off, and n8n
+	 * rejects unknown feature names at startup.
 	 */
 	@Env('N8N_AGENTS_MODULES')
 	modules: AgentsModuleArray = unlockEnterpriseByDefault()

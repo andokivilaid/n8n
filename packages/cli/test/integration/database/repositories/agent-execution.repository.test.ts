@@ -1,3 +1,4 @@
+import type { AgentTraceCollectionService } from '@/modules/agents/agent-trace-collection.service';
 import { AgentProjectDeletionRepository } from '@/modules/agents/repositories/agent-project-deletion.repository';
 import type {
 	AgentSessionOrigin,
@@ -12,7 +13,7 @@ import {
 	type CredentialProvider,
 } from '@n8n/agents';
 import { createTeamProject, mockLogger, testDb, testModules } from '@n8n/backend-test-utils';
-import { AgentsConfig, AiConfig, GlobalConfig } from '@n8n/config';
+import { AgentsConfig, AiConfig } from '@n8n/config';
 import {
 	ServiceAccountRepository,
 	SettingsRepository,
@@ -250,6 +251,7 @@ describe('AgentExecutionRepository', () => {
 				mockLogger(),
 			),
 			mock<AgentExecutionMetrics>(),
+			mock<AgentTraceCollectionService>(),
 		);
 		const queueUpdates = mock<AgentExecutionUpdateBroadcaster>();
 		const settingsService = new AgentsSettingsService(
@@ -284,7 +286,6 @@ describe('AgentExecutionRepository', () => {
 				? new AgentRepository(
 						connection,
 						txRunner,
-						Container.get(GlobalConfig),
 						mock<FolderRepository>(),
 						Container.get(ServiceAccountRepository),
 					)
@@ -2956,6 +2957,7 @@ describe('AgentExecutionRepository', () => {
 				registry.register({
 					agentId: systemAgentId,
 					name: 'Test System Agent',
+					authorizeUser: async () => true,
 					authorize: async () => true,
 					prepareTurn: vi.fn(),
 				});
@@ -3144,6 +3146,7 @@ describe('AgentExecutionRepository', () => {
 			registry.register({
 				agentId: systemAgentId,
 				name: 'Test System Agent',
+				authorizeUser: async () => true,
 				authorize: async () => true,
 				prepareTurn: vi.fn(),
 			});

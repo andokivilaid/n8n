@@ -23,9 +23,8 @@ describe('PublicCanvasShareService', () => {
 		settingsRepository.findByKeyInContext.mockImplementation(async () =>
 			storedValue === null ? null : mock<Settings>({ value: storedValue }),
 		);
-		settingsRepository.upsertByKey.mockImplementation(async (_key, value) => {
+		settingsRepository.upsertByKey.mockImplementation(async (_key, value, _loadOnStartup, _ctx) => {
 			storedValue = value;
-			return mock<Settings>({ value });
 		});
 
 		const workflowRepository = mock<WorkflowRepository>();
